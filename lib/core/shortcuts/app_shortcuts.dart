@@ -21,6 +21,7 @@ enum AppShortcut {
   tab3,
   tab4,
   tab5,
+  tab6,
 }
 
 class _Entry {
@@ -60,6 +61,7 @@ class AppShortcuts {
     AppShortcut.tab3,
     AppShortcut.tab4,
     AppShortcut.tab5,
+    AppShortcut.tab6,
   ];
 
   static const _digits = [
@@ -68,6 +70,7 @@ class AppShortcuts {
     LogicalKeyboardKey.digit3,
     LogicalKeyboardKey.digit4,
     LogicalKeyboardKey.digit5,
+    LogicalKeyboardKey.digit6,
   ];
 
   static const _numpad = [
@@ -76,6 +79,7 @@ class AppShortcuts {
     LogicalKeyboardKey.numpad3,
     LogicalKeyboardKey.numpad4,
     LogicalKeyboardKey.numpad5,
+    LogicalKeyboardKey.numpad6,
   ];
 
   static bool _onKey(KeyEvent event) {

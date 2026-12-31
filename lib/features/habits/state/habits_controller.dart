@@ -736,6 +736,7 @@ class HabitsController extends ChangeNotifier {
         replace ? const {} : items.map(id).toSet();
     final categories = known(LocalStore.readCategories(), (c) => c.id);
     final notes = known(LocalStore.readNotes(), (n) => n.id);
+    final journal = known(LocalStore.readJournalEntries(), (e) => e.id);
     final focus = known(LocalStore.readFocusSessions(), (f) => f.id);
     final todos = known(LocalStore.readTodos(), (t) => t.id);
     final tags = known(LocalStore.readTodoTags(), (t) => t.id);
@@ -747,6 +748,9 @@ class HabitsController extends ChangeNotifier {
     }
     for (final note in data.notes) {
       if (!notes.contains(note.id)) await LocalStore.writeNote(note);
+    }
+    for (final entry in data.journal) {
+      if (!journal.contains(entry.id)) await LocalStore.writeJournalEntry(entry);
     }
     for (final session in data.focus) {
       if (!focus.contains(session.id)) await LocalStore.writeFocusSession(session);

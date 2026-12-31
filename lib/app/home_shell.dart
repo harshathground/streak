@@ -34,6 +34,7 @@ import 'package:streak/features/habits/pages/habit_details_page.dart';
 import 'package:streak/features/habits/pages/home_page.dart';
 import 'package:streak/features/habits/state/habits_controller.dart';
 import 'package:streak/features/habits/widgets/today_intro.dart';
+import 'package:streak/features/journal/pages/journal_page.dart';
 import 'package:streak/features/settings/pages/settings_page.dart';
 import 'package:streak/features/settings/settings_actions.dart';
 import 'package:streak/features/settings/state/settings_controller.dart';
@@ -62,7 +63,7 @@ class HomeShell extends StatefulWidget {
   State<HomeShell> createState() => _HomeShellState();
 }
 
-enum _Tab { today, todos, plan, stats, settings }
+enum _Tab { today, todos, journal, plan, stats, settings }
 
 final _paneTab = ValueNotifier(_Tab.today);
 
@@ -77,7 +78,7 @@ class _HomeShellState extends State<HomeShell>
 
   @override
   Map<AppShortcut, VoidCallback> get shortcuts => {
-        for (var i = 0; i < 5; i++)
+        for (var i = 0; i < 6; i++)
           AppShortcut.values[AppShortcut.tab1.index + i]: () => _goTo(i),
         AppShortcut.nextTab: () => _step(1),
         AppShortcut.previousTab: () => _step(-1),
@@ -363,6 +364,7 @@ class _HomeShellState extends State<HomeShell>
     final tabs = [
       _Tab.today,
       if (settings.todosEnabled) _Tab.todos,
+      if (settings.journalEnabled) _Tab.journal,
       if (settings.planningEnabled) _Tab.plan,
       _Tab.stats,
       _Tab.settings,
@@ -483,6 +485,7 @@ Widget _framed(BuildContext context, _Tab tab) =>
 Widget _pageOf(_Tab tab) => switch (tab) {
       _Tab.today => const HomePage(),
       _Tab.todos => const TodosPage(),
+      _Tab.journal => const JournalPage(),
       _Tab.plan => const DayTimelinePage(),
       _Tab.stats => const StatisticsPage(),
       _Tab.settings => const SettingsPage(),
@@ -491,6 +494,7 @@ Widget _pageOf(_Tab tab) => switch (tab) {
 IconData _iconOf(_Tab tab) => switch (tab) {
       _Tab.today => LucideIcons.house,
       _Tab.todos => LucideIcons.listChecks,
+      _Tab.journal => LucideIcons.bookOpen,
       _Tab.plan => LucideIcons.calendarClock,
       _Tab.stats => LucideIcons.chartColumn,
       _Tab.settings => LucideIcons.settings,
@@ -499,6 +503,7 @@ IconData _iconOf(_Tab tab) => switch (tab) {
 String _labelOf(BuildContext context, _Tab tab) => switch (tab) {
       _Tab.today => context.l10n.today,
       _Tab.todos => context.l10n.todos,
+      _Tab.journal => context.l10n.journal,
       _Tab.plan => context.l10n.plan_tab,
       _Tab.stats => context.l10n.stats,
       _Tab.settings => context.l10n.settings,

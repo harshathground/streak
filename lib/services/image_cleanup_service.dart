@@ -14,6 +14,9 @@ class ImageCleanupService {
     for (final note in LocalStore.readNotes()) {
       used.addAll(note.photos);
     }
+    for (final entry in LocalStore.readJournalEntries()) {
+      used.addAll(entry.photos);
+    }
     for (final todo in LocalStore.readTodos()) {
       used.addAll(todo.photos);
       if (todo.cover.isNotEmpty) used.add(todo.cover);

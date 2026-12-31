@@ -22,6 +22,7 @@ import 'package:streak/features/habits/state/categories_controller.dart';
 import 'package:streak/features/habits/state/habits_controller.dart';
 import 'package:streak/features/room/state/room_controller.dart';
 import 'package:streak/features/habits/state/notes_controller.dart';
+import 'package:streak/features/journal/state/journal_controller.dart';
 import 'package:streak/features/todos/state/todo_tags_controller.dart';
 import 'package:streak/features/todos/state/todos_controller.dart';
 import 'package:streak/services/notification_service.dart';
@@ -92,6 +93,7 @@ class SettingsActions {
       if (replace) controller.recount();
       context.read<RoomController>().reload();
       context.read<NotesController>().reload();
+      context.read<JournalController>().reload();
       context.read<FocusController>().reload();
       context.read<TodosController>().reload();
       context.read<TodoTagsController>().reload();
@@ -148,6 +150,7 @@ class SettingsActions {
     await habits.reload();
     if (!context.mounted) return;
     context.read<NotesController>().reload();
+    context.read<JournalController>().reload();
     context.read<FocusController>().reload();
     context.read<TodosController>().reload();
     context.read<TodoTagsController>().reload();
@@ -407,6 +410,7 @@ class SettingsActions {
     await context.read<HabitsController>().reload();
     if (!context.mounted) return;
     context.read<NotesController>().reload();
+    context.read<JournalController>().reload();
     context.read<FocusController>().reload();
     context.read<TodosController>().reload();
     context.read<TodoTagsController>().reload();

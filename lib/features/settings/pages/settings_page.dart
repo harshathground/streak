@@ -821,6 +821,30 @@ class _ClassicPreferencesPage extends StatelessWidget {
                   ),
                   settingsDivider(context),
                   SettingRow(
+                    icon: LucideIcons.bookOpen,
+                    title: context.l10n.journal,
+                    subtitle: context.l10n.journal_enable_sub,
+                    trailing: Segmented(
+                      options: [context.l10n.off, context.l10n.on],
+                      index: settings.journalEnabled ? 1 : 0,
+                      onChanged: (i) => settings.setJournalEnabled(i == 1),
+                    ),
+                  ),
+                  if (settings.journalEnabled) ...[
+                    settingsDivider(context),
+                    SettingRow(
+                      icon: LucideIcons.smile,
+                      title: context.l10n.journal_mood_dots,
+                      subtitle: context.l10n.journal_mood_dots_sub,
+                      trailing: Segmented(
+                        options: [context.l10n.off, context.l10n.on],
+                        index: settings.journalMoodDots ? 1 : 0,
+                        onChanged: (i) => settings.setJournalMoodDots(i == 1),
+                      ),
+                    ),
+                  ],
+                  settingsDivider(context),
+                  SettingRow(
                     icon: LucideIcons.listChecks,
                     title: context.l10n.todos,
                     subtitle: context.l10n.todos_enable_sub,

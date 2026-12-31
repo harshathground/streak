@@ -103,6 +103,8 @@ class SettingsController extends ChangeNotifier {
     _hideTracking = LocalStore.setting('hideTracking', false);
     _hideClean = LocalStore.setting('hideClean', false);
     _notesEnabled = LocalStore.setting('notesEnabled', true);
+    _journalEnabled = LocalStore.setting('journalEnabled', true);
+    _journalMoodDots = LocalStore.setting('journalMoodDots', false);
     _trackingOption = LocalStore.setting('trackingOption', false);
     _showTodayProgress = LocalStore.setting('showTodayProgress', true);
     _todayWeekStrip = LocalStore.setting('todayWeekStrip', false);
@@ -224,6 +226,8 @@ class SettingsController extends ChangeNotifier {
   late bool _hideTracking;
   late bool _hideClean;
   late bool _notesEnabled;
+  late bool _journalEnabled;
+  late bool _journalMoodDots;
   late bool _islandEnabled;
   late bool _deskIsland;
   late bool _minimizeToTray;
@@ -549,6 +553,8 @@ class SettingsController extends ChangeNotifier {
   bool get hideTracking => _hideTracking;
   bool get hideClean => _hideClean;
   bool get notesEnabled => _notesEnabled;
+  bool get journalEnabled => _journalEnabled;
+  bool get journalMoodDots => _journalMoodDots;
 
   bool get focusEnabled => _focusEnabled;
   int get focusClockStyle => _focusClockStyle;
@@ -900,6 +906,18 @@ class SettingsController extends ChangeNotifier {
   Future<void> setNotesEnabled(bool value) async {
     _notesEnabled = value;
     await LocalStore.writeSetting('notesEnabled', value);
+    notifyListeners();
+  }
+
+  Future<void> setJournalEnabled(bool value) async {
+    _journalEnabled = value;
+    await LocalStore.writeSetting('journalEnabled', value);
+    notifyListeners();
+  }
+
+  Future<void> setJournalMoodDots(bool value) async {
+    _journalMoodDots = value;
+    await LocalStore.writeSetting('journalMoodDots', value);
     notifyListeners();
   }
 

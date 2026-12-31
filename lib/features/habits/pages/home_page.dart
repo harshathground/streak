@@ -27,6 +27,7 @@ import 'package:streak/core/widgets/celebration_overlay.dart';
 import 'package:streak/features/habits/data/category.dart';
 import 'package:streak/features/habits/data/habit.dart';
 import 'package:streak/features/habits/pages/all_notes_page.dart';
+import 'package:streak/features/journal/pages/journal_page.dart';
 import 'package:streak/features/habits/pages/day_timeline_page.dart';
 import 'package:streak/features/habits/pages/habit_details_page.dart';
 import 'package:streak/features/habits/pages/habit_form_page.dart';
@@ -412,6 +413,12 @@ class _HomePageState extends State<HomePage> with ShortcutHost {
           label: context.l10n.notes_all,
           onTap: () => AppNavigator.push(const AllNotesPage()),
         ),
+      if (settings.journalEnabled)
+        'journal': (
+          icon: LucideIcons.bookOpen,
+          label: context.l10n.journal,
+          onTap: () => AppNavigator.push(const JournalPage()),
+        ),
       if (settings.todosEnabled)
         'todos': (
           icon: LucideIcons.listChecks,
@@ -600,6 +607,13 @@ class _HomePageState extends State<HomePage> with ShortcutHost {
               icon: const Icon(LucideIcons.notebookPen, size: 21),
               visualDensity: express ? null : VisualDensity.compact,
               onPressed: () => AppNavigator.push(const AllNotesPage()),
+            ),
+          if (minimal && !railed && !_reordering && settings.journalEnabled)
+            IconButton(
+              tooltip: context.l10n.journal,
+              icon: const Icon(LucideIcons.bookOpen, size: 21),
+              visualDensity: VisualDensity.compact,
+              onPressed: () => AppNavigator.push(const JournalPage()),
             ),
           if (!minimal && !_reordering)
             IconButton(

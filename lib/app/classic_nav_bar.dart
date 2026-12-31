@@ -126,7 +126,7 @@ class _ClassicNavBarState extends State<ClassicNavBar>
         animation: _fold,
         builder: (context, _) {
         final fold = Curves.easeInOutCubic.transform(_fold.value);
-        final full = ((box.maxWidth - 32 - _pad * 2) / count).clamp(52.0, 78.0);
+        final full = ((box.maxWidth - 32 - _pad * 2) / count).clamp(44.0, 78.0);
         _slot = full * lerpDouble(1, 0.8, fold)!;
         _height = lerpDouble(_tall, _short, fold)!;
         final width = _slot * count + _pad * 2;

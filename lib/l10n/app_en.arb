@@ -2030,5 +2030,60 @@
   "todo_days_left": "{count, plural, =1{1 day left} other{{count} days left}}",
   "@todo_days_left": {
     "placeholders": { "count": { "type": "int" } }
+  },
+  "journal": "Journal",
+  "journal_enable_sub": "Daily entries with mood tracking and tags",
+  "journal_mood_dots": "Mood dots on calendar",
+  "journal_mood_dots_sub": "Show your day's mood as a small dot on habit calendars",
+  "journal_new_entry": "New entry",
+  "journal_edit_entry": "Edit entry",
+  "journal_empty_title": "No entries yet",
+  "journal_empty_body": "Write a quick reflection and log how your day feels.",
+  "journal_search_hint": "Search journal",
+  "journal_search_empty": "No matching entries",
+  "journal_date": "Date",
+  "journal_mood": "Mood",
+  "journal_mood_1": "Very bad",
+  "journal_mood_2": "Bad",
+  "journal_mood_3": "Okay",
+  "journal_mood_4": "Good",
+  "journal_mood_5": "Very good",
+  "journal_mood_label": "Mood: {mood}",
+  "@journal_mood_label": {
+    "placeholders": { "mood": { "type": "String" } }
+  },
+  "journal_mood_history": "Mood history",
+  "journal_last_30_days": "Last 30 days",
+  "journal_entries_count": "{count, plural, =1{1 entry} other{{count} entries}}",
+  "@journal_entries_count": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "journal_tags": "Tags",
+  "journal_add_tag": "Add tag",
+  "journal_tag_hint": "New tag",
+  "journal_tag_tired": "Tired",
+  "journal_tag_focused": "Focused",
+  "journal_tag_anxious": "Anxious",
+  "journal_tag_grateful": "Grateful",
+  "journal_tag_calm": "Calm",
+  "journal_tag_energized": "Energized",
+  "journal_title_hint": "Title (optional)",
+  "journal_body_hint": "Write about your day...",
+  "journal_photos": "Photos",
+  "journal_save": "Save entry",
+  "journal_delete_title": "Delete entry?",
+  "journal_delete_message": "This journal entry will be permanently deleted.",
+  "journal_deleted": "Entry deleted",
+  "journal_clear_filters": "Clear filters",
+  "journal_untitled": "Untitled entry",
+  "journal_mood_dot_a11y": "Mood {mood}",
+  "@journal_mood_dot_a11y": {
+    "placeholders": { "mood": { "type": "String" } }
+  },
+  "journal_filter_by_mood": "Filter by mood",
+  "journal_no_mood_data": "Log an entry to see your 30-day trend",
+  "journal_chart_a11y": "Mood trend over the last 30 days, {count, plural, =1{1 entry} other{{count} entries}} total",
+  "@journal_chart_a11y": {
+    "placeholders": { "count": { "type": "int" } }
   }
 }
