@@ -808,6 +808,21 @@ List<Widget> _preferenceTiles(BuildContext context) {
           onChanged: settings.setNotesEnabled,
         ),
         _Toggle(
+          icon: LucideIcons.bookOpen,
+          title: context.l10n.journal,
+          subtitle: context.l10n.journal_enable_sub,
+          value: settings.journalEnabled,
+          onChanged: settings.setJournalEnabled,
+        ),
+        if (settings.journalEnabled)
+          _Toggle(
+            icon: LucideIcons.smile,
+            title: context.l10n.journal_mood_dots,
+            subtitle: context.l10n.journal_mood_dots_sub,
+            value: settings.journalMoodDots,
+            onChanged: settings.setJournalMoodDots,
+          ),
+        _Toggle(
           icon: LucideIcons.listChecks,
           title: context.l10n.todos,
           subtitle: context.l10n.todos_enable_sub,

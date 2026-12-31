@@ -681,6 +681,25 @@ class _PreferencesPage extends StatelessWidget {
               ),
             ),
             SoftRow(
+              icon: LucideIcons.bookOpen,
+              title: context.l10n.journal,
+              subtitle: context.l10n.journal_enable_sub,
+              trailing: _SoftSwitch(
+                value: settings.journalEnabled,
+                onChanged: settings.setJournalEnabled,
+              ),
+            ),
+            if (settings.journalEnabled)
+              SoftRow(
+                icon: LucideIcons.smile,
+                title: context.l10n.journal_mood_dots,
+                subtitle: context.l10n.journal_mood_dots_sub,
+                trailing: _SoftSwitch(
+                  value: settings.journalMoodDots,
+                  onChanged: settings.setJournalMoodDots,
+                ),
+              ),
+            SoftRow(
               icon: LucideIcons.listChecks,
               title: context.l10n.todos,
               subtitle: context.l10n.todos_enable_sub,

@@ -11,6 +11,7 @@ import 'package:streak/features/habits/data/category.dart';
 import 'package:streak/features/habits/data/habit.dart';
 import 'package:streak/features/focus/data/focus_session.dart';
 import 'package:streak/features/habits/data/habit_note.dart';
+import 'package:streak/features/journal/data/journal_entry.dart';
 import 'package:streak/features/todos/data/todo.dart';
 import 'package:streak/features/todos/data/todo_tag.dart';
 
@@ -24,6 +25,7 @@ class LocalStore {
   static const _focusBox = 'focus';
   static const _todosBox = 'todos';
   static const _todoTagsBox = 'todo_tags';
+  static const _journalBox = 'journal';
   static const _changesKey = 'syncChanges';
   static const _deletedKey = 'syncDeleted';
   static const _clearedKey = 'syncCleared';
@@ -40,6 +42,7 @@ class LocalStore {
   static late Box _focus;
   static late Box _todos;
   static late Box _todoTags;
+  static late Box _journal;
 
   static int _writing = 0;
   static String _habitsStamp = '';
@@ -215,6 +218,7 @@ class LocalStore {
     _todos = await _openBox(_todosBox);
     _todosStamp = _stampOf(_todos);
     _todoTags = await _openBox(_todoTagsBox);
+    _journal = await _openBox(_journalBox);
     final movedFrom = DataLocation.rewriteFrom;
     if (movedFrom != null) {
       await _rewritePaths(movedFrom, (await appDataDir()).path);
@@ -240,6 +244,7 @@ class LocalStore {
       _focus,
       _todos,
       _todoTags,
+      _journal,
     ]) {
       for (final key in box.keys.toList()) {
         final value = box.get(key);
@@ -450,6 +455,39 @@ class LocalStore {
     await _removed(ids);
   }
 
+  static List<JournalEntry> readJournalEntries() {
+    final result = <JournalEntry>[];
+    for (final raw in _journal.values) {
+      try {
+        result.add(JournalEntry.fromMap(Map<String, dynamic>.from(raw as Map)));
+      } catch (_) {
+        // Intentionally do not log unreadable journal entries or their contents.
+      }
+    }
+    return result;
+  }
+
+  static Future<void> writeJournalEntry(JournalEntry entry) async {
+    await _journal.put(entry.id, entry.toMap());
+    await _touch([entry.id]);
+  }
+
+  static JournalEntry? journalEntry(String id) {
+    try {
+      final raw = _journal.get(id);
+      return raw is Map
+          ? JournalEntry.fromMap(Map<String, dynamic>.from(raw))
+          : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<void> removeJournalEntry(String id) async {
+    await _journal.delete(id);
+    await _removed([id]);
+  }
+
   static Map<String, Habit> readHabits() {
     final result = <String, Habit>{};
     for (final raw in _habits.values) {
@@ -620,6 +658,7 @@ class LocalStore {
     await _focus.clear();
     await _todos.clear();
     await _todoTags.clear();
+    await _journal.clear();
     await _categories.clear();
   }
 
@@ -631,6 +670,7 @@ class LocalStore {
     await _focus.clear();
     await _todos.clear();
     await _todoTags.clear();
+    await _journal.clear();
     await _categories.clear();
     await _settings.clear();
     _changes = null;

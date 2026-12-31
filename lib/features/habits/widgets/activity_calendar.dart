@@ -11,6 +11,8 @@ import 'package:streak/features/habits/state/notes_controller.dart';
 import 'package:streak/features/habits/widgets/day_marks.dart';
 import 'package:streak/features/habits/widgets/habit_heatmap.dart';
 import 'package:streak/features/habits/widgets/note_widgets.dart';
+import 'package:streak/features/journal/state/journal_controller.dart';
+import 'package:streak/features/journal/widgets/journal_widgets.dart';
 import 'package:streak/features/settings/state/settings_controller.dart';
 import 'package:streak/core/extensions/color_extensions.dart';
 
@@ -243,6 +245,24 @@ class _CalendarCell extends StatelessWidget {
     final types = !showNotes || !isCurrentMonth
         ? const <NoteType>{}
         : context.watch<NotesController>().typesFor(habit.id, date.dayKey);
+    final showMood =
+        isCurrentMonth && context.watch<SettingsController>().journalMoodDots;
+    final mood = showMood
+        ? context.watch<JournalController>().moodForDay(date.dayKey)
+        : null;
+    final hasDots = types.isNotEmpty || mood != null;
+
+    Widget dots() => Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (types.isNotEmpty) NoteDots(types: types, size: 4),
+            if (mood != null)
+              Padding(
+                padding: EdgeInsets.only(left: types.isNotEmpty ? 2 : 0),
+                child: JournalMoodDot(mood: mood, size: 4),
+              ),
+          ],
+        );
 
     return Padding(
       padding: const EdgeInsets.all(2),
@@ -305,19 +325,19 @@ class _CalendarCell extends StatelessWidget {
                       ),
                     ),
                   ),
-                if (types.isNotEmpty && !pinned) ...[
+                if (hasDots && !pinned) ...[
                   const SizedBox(height: 2),
-                  NoteDots(types: types, size: 4),
+                  dots(),
                 ],
               ],
               ),
               ),
               ),
             ),
-            if (types.isNotEmpty && pinned)
+            if (hasDots && pinned)
               Positioned(
                 bottom: quantity ? 2 : 4,
-                child: NoteDots(types: types, size: 4),
+                child: dots(),
               ),
               ],
             ),

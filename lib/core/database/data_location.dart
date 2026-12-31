@@ -14,11 +14,13 @@ class DataLocation {
     'focus',
     'todos',
     'todo_tags',
+    'journal',
   ];
 
   static const folders = [
     'covers',
     'journey',
+    'journal',
     'todos',
     'focus',
     'tracks',

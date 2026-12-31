@@ -197,9 +197,12 @@ class FolderSync {
     final notes = data.notes
         .where((n) => !orphan(n.habitId))
         .map((n) => n.copyWith(photos: allHere(n.photos)));
+    final journal = data.journal
+        .map((e) => e.copyWith(photos: allHere(e.photos)));
     final todos = data.todos
         .map((t) => t.copyWith(photos: allHere(t.photos), cover: here(t.cover)));
     brought += await _records(notes, stamps, (n) => n.id, LocalStore.note, (n) => n.toMap(), LocalStore.writeNote);
+    brought += await _records(journal, stamps, (e) => e.id, LocalStore.journalEntry, (e) => e.toMap(), LocalStore.writeJournalEntry);
     brought += await _records(data.focus.where((f) => !orphan(f.habitId)), stamps,
         (f) => f.id, LocalStore.focusSession, (f) => f.toMap(), LocalStore.writeFocusSession);
     brought += await _records(todos, stamps, (t) => t.id,
@@ -247,6 +250,10 @@ class FolderSync {
     }
     if (LocalStore.note(id) != null) {
       await LocalStore.removeNote(id);
+      return true;
+    }
+    if (LocalStore.journalEntry(id) != null) {
+      await LocalStore.removeJournalEntry(id);
       return true;
     }
     if (LocalStore.focusSession(id) != null) {

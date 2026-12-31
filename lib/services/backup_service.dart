@@ -17,11 +17,12 @@ import 'package:streak/features/focus/data/focus_session.dart';
 import 'package:streak/features/habits/data/category.dart';
 import 'package:streak/features/habits/data/habit.dart';
 import 'package:streak/features/habits/data/habit_note.dart';
+import 'package:streak/features/journal/data/journal_entry.dart';
 import 'package:streak/features/todos/data/todo.dart';
 import 'package:streak/features/todos/data/todo_tag.dart';
 import 'package:streak/services/vault_writer.dart';
 
-const _kBackupVersion = 2;
+const _kBackupVersion = 3;
 const _kAutoBackupKeep = 5;
 const _kAutoArchiveKeep = 3;
 const _kSafetyKeep = 3;
@@ -35,6 +36,7 @@ class BackupData {
     required this.todos,
     required this.todoTags,
     required this.categories,
+    this.journal = const [],
     required this.skipped,
     this.exportedAt,
     this.settings = const {},
@@ -51,6 +53,7 @@ class BackupData {
   final List<Todo> todos;
   final List<TodoTag> todoTags;
   final List<Category> categories;
+  final List<JournalEntry> journal;
   final int skipped;
   final DateTime? exportedAt;
   final Map<String, Object?> settings;
@@ -61,7 +64,11 @@ class BackupData {
   final Map<String, int> days;
 
   bool get isEmpty =>
-      habits.isEmpty && notes.isEmpty && focus.isEmpty && todos.isEmpty;
+      habits.isEmpty &&
+      notes.isEmpty &&
+      focus.isEmpty &&
+      todos.isEmpty &&
+      journal.isEmpty;
 }
 
 class BackupService {
@@ -80,6 +87,8 @@ class BackupService {
         'categories':
             LocalStore.readCategories().map((c) => c.toMap()).toList(),
         'notes': LocalStore.readNotes().map((n) => n.toMap()).toList(),
+        'journal':
+            LocalStore.readJournalEntries().map((e) => e.toMap()).toList(),
         'focus':
             LocalStore.readFocusSessions().map((f) => f.toMap()).toList(),
         'todos': LocalStore.readTodos().map((t) => t.toMap()).toList(),
@@ -113,6 +122,7 @@ class BackupService {
   static bool _hasContent(List<Habit> habits) =>
       habits.isNotEmpty ||
       LocalStore.readNotes().isNotEmpty ||
+      LocalStore.readJournalEntries().isNotEmpty ||
       LocalStore.readTodos().isNotEmpty ||
       LocalStore.readFocusSessions().isNotEmpty;
 
@@ -219,6 +229,7 @@ class BackupService {
             notes: LocalStore.readNotes(),
             todos: LocalStore.readTodos(),
             focus: LocalStore.readFocusSessions(),
+            journal: LocalStore.readJournalEntries(),
           );
         } catch (e) {
           debugPrint('Could not write the readable copy: $e');
@@ -398,6 +409,7 @@ class BackupService {
     final data = BackupData(
       habits: habits,
       notes: collect(root['notes'], HabitNote.fromMap),
+      journal: collect(root['journal'], JournalEntry.fromMap),
       focus: collect(root['focus'], FocusSession.fromMap),
       todos: collect(root['todos'], Todo.fromMap),
       todoTags: collect(root['todoTags'], TodoTag.fromMap),

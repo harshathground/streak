@@ -7,6 +7,7 @@ import 'package:streak/features/focus/data/focus_session.dart';
 import 'package:streak/features/habits/data/category.dart';
 import 'package:streak/features/habits/data/habit.dart';
 import 'package:streak/features/habits/data/habit_note.dart';
+import 'package:streak/features/journal/data/journal_entry.dart';
 import 'package:streak/features/todos/data/todo.dart';
 
 const vaultFolder = 'Streak';
@@ -26,6 +27,14 @@ class VaultWriter {
     'Sun',
   ];
 
+  static const _moodNames = [
+    'Very bad',
+    'Bad',
+    'Okay',
+    'Good',
+    'Very good',
+  ];
+
   static Future<void> write(
     Directory root, {
     required List<Habit> habits,
@@ -33,6 +42,7 @@ class VaultWriter {
     required List<HabitNote> notes,
     required List<Todo> todos,
     required List<FocusSession> focus,
+    List<JournalEntry> journal = const [],
   }) async {
     final names = <String, String>{};
     for (final habit in habits) {
@@ -48,16 +58,100 @@ class VaultWriter {
     final archived = habits.where((h) => h.isArchived).toList()
       ..sort((a, b) => a.name.compareTo(b.name));
 
-    await _writeText(root, 'README.md', _readme(habits, todos, notes, focus));
+    await _writeText(
+      root,
+      'README.md',
+      _readme(habits, todos, notes, focus, journal),
+    );
     await _writeHabits(Directory('${root.path}/habits'), live, labels);
     await _writeHabits(
       Directory('${root.path}/habits/archived'),
       archived,
       labels,
     );
+    await _writeJournal(Directory('${root.path}/journal'), journal);
     await _writeText(root, 'tasks.md', _tasks(todos));
     await _writeText(root, 'notes.md', _notes(notes, names));
     await _writeText(root, 'focus.md', _focus(focus, names));
+  }
+
+  static Future<void> _writeJournal(
+    Directory dir,
+    List<JournalEntry> entries,
+  ) async {
+    if (entries.isEmpty) {
+      if (dir.existsSync()) _sweep(dir, const {});
+      return;
+    }
+    if (!dir.existsSync()) dir.createSync(recursive: true);
+
+    final sorted = entries.toList()
+      ..sort((a, b) {
+        final byDate = parseDayKey(b.date).compareTo(parseDayKey(a.date));
+        return byDate != 0 ? byDate : b.createdAt.compareTo(a.createdAt);
+      });
+
+    final taken = <String>{};
+    final written = <String>{};
+    for (final entry in sorted) {
+      final isoDay = _day(parseDayKey(entry.date));
+      final heading = entry.title.trim().isNotEmpty ? entry.title.trim() : '';
+      final base = heading.isEmpty ? isoDay : '$isoDay ${_slug(heading)}';
+      final name = _unique(base, taken);
+      written.add('$name.md');
+      await _writeText(dir, '$name.md', _journalEntry(entry, isoDay));
+    }
+    _sweep(dir, written);
+  }
+
+  static String _journalEntry(JournalEntry entry, String isoDay) {
+    final mood = JournalEntry.clampMood(entry.mood);
+    final moodLabel = _moodNames[mood - 1];
+    final out = StringBuffer()
+      ..writeln('---')
+      ..writeln('id: ${_yaml(entry.id)}')
+      ..writeln('schemaVersion: ${entry.schemaVersion}')
+      ..writeln('date: $isoDay')
+      ..writeln('mood: $mood')
+      ..writeln('moodLabel: ${_yaml(moodLabel)}');
+    if (entry.title.trim().isNotEmpty) {
+      out.writeln('title: ${_yaml(entry.title.trim())}');
+    }
+    if (entry.tags.isNotEmpty) {
+      out.writeln(
+        'tags: [${entry.tags.map(_yaml).join(', ')}]',
+      );
+    }
+    out
+      ..writeln('created: ${entry.createdAt.toIso8601String()}')
+      ..writeln('updated: ${entry.updatedAt.toIso8601String()}')
+      ..writeln(marker)
+      ..writeln('---')
+      ..writeln()
+      ..writeln(
+        '# ${entry.title.trim().isNotEmpty ? entry.title.trim() : isoDay}',
+      )
+      ..writeln()
+      ..writeln('Mood: $moodLabel ($mood/5)');
+    if (entry.tags.isNotEmpty) {
+      out.writeln('Tags: ${entry.tags.map((t) => '#$t').join(' ')}');
+    }
+    if (entry.body.trim().isNotEmpty) {
+      out
+        ..writeln()
+        ..writeln(entry.body.trim());
+    }
+    if (entry.photos.isNotEmpty) {
+      out
+        ..writeln()
+        ..writeln('## Photos')
+        ..writeln();
+      for (final photo in entry.photos) {
+        final name = photo.replaceAll(r'\', '/').split('/').last;
+        out.writeln('- $name');
+      }
+    }
+    return out.toString();
   }
 
   static Future<void> _writeHabits(
@@ -115,6 +209,7 @@ class VaultWriter {
     List<Todo> todos,
     List<HabitNote> notes,
     List<FocusSession> focus,
+    List<JournalEntry> journal,
   ) {
     final live = habits.where((h) => !h.isArchived).length;
     final archived = habits.length - live;
@@ -134,11 +229,13 @@ Written on ${_stamp(DateTime.now())}.
 | Tasks | ${todos.length} |
 | Notes | ${notes.length} |
 | Focus sessions | ${focus.length} |
+| Journal entries | ${journal.length} |
 
 ## What is in here
 
 - `habits/` one file per habit, with its settings and its full day by day
   history. Archived ones are in `habits/archived/`.
+- `journal/` one file per journal entry, with its mood, tags, and text.
 - `tasks.md` your to-do list.
 - `notes.md` the notes you wrote on habit days.
 - `focus.md` every focus session, newest first.

@@ -12,6 +12,8 @@ import 'package:streak/features/habits/widgets/day_stamp.dart';
 import 'package:streak/features/habits/widgets/heatmap_path.dart';
 import 'package:streak/features/habits/state/notes_controller.dart';
 import 'package:streak/features/habits/widgets/note_widgets.dart';
+import 'package:streak/features/journal/state/journal_controller.dart';
+import 'package:streak/features/journal/widgets/journal_widgets.dart';
 import 'package:streak/features/settings/state/settings_controller.dart';
 
 enum HeatmapMode { week, month, year, mini }
@@ -249,14 +251,36 @@ class _HabitHeatmapState extends State<HabitHeatmap> {
                     ),
                   ),
                 ),
-                if (widget.showNotes) ...[
+                if (widget.showNotes ||
+                    context.watch<SettingsController>().journalMoodDots) ...[
                   const SizedBox(height: 5),
-                  NoteDots(
-                    types: context.watch<NotesController>().typesFor(
-                      widget.habit.id,
-                      date.dayKey,
-                    ),
-                    size: 5,
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (widget.showNotes)
+                        NoteDots(
+                          types: context.watch<NotesController>().typesFor(
+                            widget.habit.id,
+                            date.dayKey,
+                          ),
+                          size: 5,
+                        ),
+                      if (context.watch<SettingsController>().journalMoodDots)
+                        Builder(
+                          builder: (context) {
+                            final mood = context
+                                .watch<JournalController>()
+                                .moodForDay(date.dayKey);
+                            if (mood == null) return const SizedBox.shrink();
+                            return Padding(
+                              padding: EdgeInsets.only(
+                                left: widget.showNotes ? 2 : 0,
+                              ),
+                              child: JournalMoodDot(mood: mood, size: 5),
+                            );
+                          },
+                        ),
+                    ],
                   ),
                 ],
               ],
