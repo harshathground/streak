@@ -46,6 +46,7 @@ void main() {
         mood: 5,
         tags: const ['calm', 'Calm', '  grateful  ', ''],
         photos: const ['/tmp/journal/1.jpg'],
+        audioPaths: const ['/tmp/journal_audio/note.m4a'],
         createdAt: now,
         updatedAt: now.add(const Duration(minutes: 5)),
       );
@@ -53,16 +54,18 @@ void main() {
       final map = original.toMap();
       expect(map['schemaVersion'], JournalEntry.currentSchemaVersion);
       expect(map['tags'], ['calm', 'grateful']);
+      expect(map['audioPaths'], ['/tmp/journal_audio/note.m4a']);
 
       final restored = JournalEntry.fromMap(map);
       expect(restored.id, original.id);
-      expect(restored.schemaVersion, 1);
+      expect(restored.schemaVersion, 2);
       expect(restored.date, '2026-12-31');
       expect(restored.title, 'Morning check-in');
       expect(restored.body, 'Ready for a calm day.');
       expect(restored.mood, 5);
       expect(restored.tags, ['calm', 'grateful']);
       expect(restored.photos, ['/tmp/journal/1.jpg']);
+      expect(restored.audioPaths, ['/tmp/journal_audio/note.m4a']);
       expect(restored.updatedAt, now.add(const Duration(minutes: 5)));
     });
 
@@ -83,6 +86,7 @@ void main() {
       });
 
       expect(low.schemaVersion, 1);
+      expect(low.audioPaths, isEmpty);
       expect(low.mood, 1);
       expect(high.mood, 5);
     });
@@ -120,15 +124,17 @@ void main() {
       expect(LocalStore.readJournalEntries(), isEmpty);
     });
 
-    test('ImageCleanupService protects journal photos', () async {
+    test('ImageCleanupService protects journal photos and audio', () async {
       await LocalStore.writeJournalEntry(
         _entry(
           id: 'p1',
           day: AppClock.today(),
           photos: const ['/data/journal/photo1.jpg'],
-        ),
+        ).copyWith(audioPaths: const ['/data/journal_audio/clip.m4a']),
       );
-      expect(ImageCleanupService.inUse(), contains('/data/journal/photo1.jpg'));
+      final used = ImageCleanupService.inUse();
+      expect(used, contains('/data/journal/photo1.jpg'));
+      expect(used, contains('/data/journal_audio/clip.m4a'));
     });
   });
 
@@ -227,7 +233,7 @@ void main() {
             mood: 4,
             tags: const ['calm', 'grateful'],
             photos: const ['/tmp/journal/coffee.jpg'],
-          ),
+          ).copyWith(audioPaths: const ['/tmp/journal_audio/voice.m4a']),
           _entry(
             id: 'j2',
             day: day,
@@ -252,11 +258,13 @@ void main() {
       final contents = [for (final f in files) f.readAsStringSync()];
       final content = contents.firstWhere((c) => c.contains('id: "j1"'));
       expect(content, contains(VaultWriter.marker));
-      expect(content, contains('schemaVersion: 1'));
+      expect(content, contains('schemaVersion: 2'));
       expect(content, contains('date: 2026-12-31'));
       expect(content, contains('mood: 4'));
       expect(content, contains('# Quiet Morning'));
       expect(content, contains('coffee.jpg'));
+      expect(content, contains('## Audio'));
+      expect(content, contains('voice.m4a'));
 
       final readme = File('${dir.path}/README.md').readAsStringSync();
       expect(readme, contains('| Journal entries | 2 |'));

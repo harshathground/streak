@@ -16,6 +16,7 @@ import 'package:streak/core/widgets/section_label.dart';
 import 'package:streak/features/settings/data_folder_actions.dart';
 import 'package:streak/features/settings/font_actions.dart';
 import 'package:streak/features/settings/pages/about_page.dart';
+import 'package:streak/features/settings/pages/ai_settings_page.dart';
 import 'package:streak/features/settings/pages/app_style_page.dart';
 import 'package:streak/features/settings/pages/archived_habits_page.dart';
 import 'package:streak/features/settings/settings_actions.dart';
@@ -699,6 +700,12 @@ class _PreferencesPage extends StatelessWidget {
                   onChanged: settings.setJournalMoodDots,
                 ),
               ),
+            SoftRow(
+              icon: LucideIcons.sparkles,
+              title: context.l10n.ai_assistant,
+              subtitle: context.l10n.ai_assistant_sub,
+              onTap: () => AppNavigator.push(const AiSettingsPage()),
+            ),
             SoftRow(
               icon: LucideIcons.listChecks,
               title: context.l10n.todos,

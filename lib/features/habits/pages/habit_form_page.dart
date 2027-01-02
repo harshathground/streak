@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:streak/features/ai/widgets/ai_bubble.dart';
 import 'package:streak/core/shortcuts/app_shortcuts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
@@ -219,6 +220,7 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
   @override
   void initState() {
     super.initState();
+    AiBubbleSuppressor.hide();
     final habit = widget.habit ?? widget.template;
     if (habit == null) _color = context.read<SettingsController>().accentColor;
     _name = TextEditingController(text: habit?.name ?? '');
@@ -358,6 +360,7 @@ class _HabitFormPageState extends State<HabitFormPage> with ShortcutHost {
 
   @override
   void dispose() {
+    AiBubbleSuppressor.show();
     _name.dispose();
     _description.dispose();
     _unitLabel.dispose();

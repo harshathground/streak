@@ -10,11 +10,12 @@ class JournalEntry {
     required this.mood,
     this.tags = const [],
     this.photos = const [],
+    this.audioPaths = const [],
     required this.createdAt,
     DateTime? updatedAt,
   }) : _updatedAt = updatedAt;
 
-  static const int currentSchemaVersion = 1;
+  static const int currentSchemaVersion = 2;
   static const int minMood = 1;
   static const int maxMood = 5;
 
@@ -35,6 +36,7 @@ class JournalEntry {
   final int mood;
   final List<String> tags;
   final List<String> photos;
+  final List<String> audioPaths;
   final DateTime createdAt;
   final DateTime? _updatedAt;
 
@@ -68,6 +70,7 @@ class JournalEntry {
     int? mood,
     List<String>? tags,
     List<String>? photos,
+    List<String>? audioPaths,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) =>
@@ -80,6 +83,7 @@ class JournalEntry {
         mood: mood == null ? this.mood : clampMood(mood),
         tags: tags == null ? this.tags : normalizeTags(tags),
         photos: photos ?? this.photos,
+        audioPaths: audioPaths ?? this.audioPaths,
         createdAt: createdAt ?? this.createdAt,
         updatedAt: updatedAt ?? _updatedAt,
       );
@@ -93,6 +97,7 @@ class JournalEntry {
         'mood': clampMood(mood),
         'tags': normalizeTags(tags),
         'photos': photos,
+        'audioPaths': audioPaths,
         'createdAt': createdAt.toIso8601String(),
         'updatedAt': updatedAt.toIso8601String(),
       };
@@ -101,7 +106,7 @@ class JournalEntry {
     final rawVersion = (map['schemaVersion'] as num?)?.toInt() ?? 1;
     final version = rawVersion < 1 ? 1 : rawVersion;
 
-    // Future schema migrations can branch on `version` here.
+    // v1 -> v2 migration: entries before v2 omit audioPaths (defaults to []).
     final createdAt =
         DateTime.tryParse((map['createdAt'] ?? '') as String) ?? DateTime.now();
     final updatedAt =
@@ -118,6 +123,11 @@ class JournalEntry {
             .where((p) => p.isNotEmpty)
             .toList() ??
         const <String>[];
+    final rawAudio = (map['audioPaths'] as List?)
+            ?.whereType<String>()
+            .where((p) => p.isNotEmpty)
+            .toList() ??
+        const <String>[];
 
     return JournalEntry(
       id: map['id'] as String,
@@ -128,6 +138,7 @@ class JournalEntry {
       mood: clampMood(rawMood),
       tags: normalizeTags(rawTags),
       photos: rawPhotos,
+      audioPaths: rawAudio,
       createdAt: createdAt,
       updatedAt: updatedAt,
     );

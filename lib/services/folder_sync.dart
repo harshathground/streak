@@ -197,8 +197,12 @@ class FolderSync {
     final notes = data.notes
         .where((n) => !orphan(n.habitId))
         .map((n) => n.copyWith(photos: allHere(n.photos)));
-    final journal = data.journal
-        .map((e) => e.copyWith(photos: allHere(e.photos)));
+    final journal = data.journal.map(
+      (e) => e.copyWith(
+        photos: allHere(e.photos),
+        audioPaths: allHere(e.audioPaths),
+      ),
+    );
     final todos = data.todos
         .map((t) => t.copyWith(photos: allHere(t.photos), cover: here(t.cover)));
     brought += await _records(notes, stamps, (n) => n.id, LocalStore.note, (n) => n.toMap(), LocalStore.writeNote);

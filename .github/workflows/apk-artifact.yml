@@ -3,28 +3,51 @@ name: Build APK artifact
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   apk:
+    name: Build split APKs (debug-signed)
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-      - uses: subosito/flutter-action@v2
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: '3.41.9'
+          flutter-version: '3.50.0'
           cache: true
-      - run: flutter pub get
-      - run: flutter build apk --release --split-per-abi
-      - run: |
+
+      - name: Show versions
+        run: flutter --version
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build split APKs
+        run: flutter build apk --release --split-per-abi
+
+      - name: Rename APKs
+        run: |
           cd build/app/outputs/flutter-apk
           mv app-arm64-v8a-release.apk Streak-arm64-v8a.apk
           mv app-armeabi-v7a-release.apk Streak-armeabi-v7a.apk
           mv app-x86_64-release.apk Streak-x86_64.apk
-      - uses: actions/upload-artifact@v4
+
+      - name: Upload APK artifacts
+        uses: actions/upload-artifact@v4
         with:
           name: streak-apks
           path: build/app/outputs/flutter-apk/Streak-*.apk
+          if-no-files-found: error

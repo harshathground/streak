@@ -12,7 +12,14 @@ class CoverStorage {
 
   static const imageExtensions = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
 
-  static const folders = ['covers', 'journey', 'journal', 'todos', 'focus'];
+  static const folders = [
+    'covers',
+    'journey',
+    'journal',
+    'journal_audio',
+    'todos',
+    'focus',
+  ];
 
   static Future<String?> pick() => store(folder: 'covers');
 

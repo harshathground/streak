@@ -151,6 +151,16 @@ class VaultWriter {
         out.writeln('- $name');
       }
     }
+    if (entry.audioPaths.isNotEmpty) {
+      out
+        ..writeln()
+        ..writeln('## Audio')
+        ..writeln();
+      for (final audio in entry.audioPaths) {
+        final name = audio.replaceAll(r'\', '/').split('/').last;
+        out.writeln('- $name');
+      }
+    }
     return out.toString();
   }
 

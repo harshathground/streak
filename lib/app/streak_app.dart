@@ -9,6 +9,7 @@ import 'package:streak/app/app_background.dart';
 import 'package:streak/app/app_lock.dart';
 import 'package:streak/app/home_shell.dart';
 import 'package:streak/app/theme/app_theme.dart';
+import 'package:streak/features/ai/widgets/ai_bubble.dart';
 import 'package:streak/core/i18n/l10n.dart';
 import 'package:streak/core/routing/app_navigator.dart';
 import 'package:streak/core/utils/responsive.dart';
@@ -53,10 +54,12 @@ class StreakApp extends StatelessWidget {
           child: AnnotatedRegion<SystemUiOverlayStyle>(
           value: AppTheme.systemBars(Theme.of(context).brightness),
           child: AppLockGate(
-            child: AppBackground(
-              child: _DesktopFrame(
-                shell: settings.onboardingDone,
-                child: SheetSwipeClose(child: child ?? const SizedBox.shrink()),
+            child: AiBubbleHost(
+              child: AppBackground(
+                child: _DesktopFrame(
+                  shell: settings.onboardingDone,
+                  child: SheetSwipeClose(child: child ?? const SizedBox.shrink()),
+                ),
               ),
             ),
           ),

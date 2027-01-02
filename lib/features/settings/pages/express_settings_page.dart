@@ -24,6 +24,7 @@ import 'package:streak/core/widgets/number_keypad_dialog.dart';
 import 'package:streak/features/settings/data_folder_actions.dart';
 import 'package:streak/features/settings/font_actions.dart';
 import 'package:streak/features/settings/pages/about_page.dart';
+import 'package:streak/features/settings/pages/ai_settings_page.dart';
 import 'package:streak/features/settings/pages/app_style_page.dart';
 import 'package:streak/features/settings/pages/archived_habits_page.dart';
 import 'package:streak/features/settings/pages/quotes_page.dart';
@@ -822,6 +823,12 @@ List<Widget> _preferenceTiles(BuildContext context) {
             value: settings.journalMoodDots,
             onChanged: settings.setJournalMoodDots,
           ),
+        ExpressTile(
+          icon: LucideIcons.sparkles,
+          title: context.l10n.ai_assistant,
+          subtitle: context.l10n.ai_assistant_sub,
+          onTap: () => AppNavigator.push(const AiSettingsPage()),
+        ),
         _Toggle(
           icon: LucideIcons.listChecks,
           title: context.l10n.todos,

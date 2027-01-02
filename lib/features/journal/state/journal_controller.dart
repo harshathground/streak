@@ -127,6 +127,7 @@ class JournalController extends ChangeNotifier {
     required int mood,
     List<String> tags = const [],
     List<String> photos = const [],
+    List<String> audioPaths = const [],
   }) async {
     final now = DateTime.now();
     final normalizedTags = JournalEntry.normalizeTags(tags);
@@ -138,6 +139,7 @@ class JournalController extends ChangeNotifier {
       mood: JournalEntry.clampMood(mood),
       tags: normalizedTags,
       photos: [...photos],
+      audioPaths: [...audioPaths],
       createdAt: now,
       updatedAt: now,
     );
@@ -151,10 +153,10 @@ class JournalController extends ChangeNotifier {
   Future<void> update(JournalEntry entry) async {
     final index = _entries.indexWhere((e) => e.id == entry.id);
     if (index == -1) return;
-    final dropped = _entries[index]
-        .photos
-        .where((p) => !entry.photos.contains(p))
-        .toList();
+    final dropped = [
+      ..._entries[index].photos.where((p) => !entry.photos.contains(p)),
+      ..._entries[index].audioPaths.where((p) => !entry.audioPaths.contains(p)),
+    ];
     final normalizedTags = JournalEntry.normalizeTags(entry.tags);
     final updated = entry.copyWith(
       title: entry.title.trim(),
@@ -170,13 +172,16 @@ class JournalController extends ChangeNotifier {
   }
 
   Future<void> remove(String id) async {
-    final photos = [
-      for (final entry in _entries.where((e) => e.id == id)) ...entry.photos,
+    final media = [
+      for (final entry in _entries.where((e) => e.id == id)) ...[
+        ...entry.photos,
+        ...entry.audioPaths,
+      ],
     ];
     _entries.removeWhere((e) => e.id == id);
     await LocalStore.removeJournalEntry(id);
     _changed();
-    await CoverStorage.forgetAll(photos);
+    await CoverStorage.forgetAll(media);
   }
 
   Future<void> _rememberCustomTags(Iterable<String> tags) async {
