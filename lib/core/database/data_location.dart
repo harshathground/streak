@@ -21,6 +21,7 @@ class DataLocation {
     'covers',
     'journey',
     'journal',
+    'journal_audio',
     'todos',
     'focus',
     'tracks',

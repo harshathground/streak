@@ -20,6 +20,7 @@ import 'package:streak/features/habits/state/categories_controller.dart';
 import 'package:streak/features/habits/state/habits_controller.dart';
 import 'package:streak/features/habits/state/notes_controller.dart';
 import 'package:streak/features/journal/state/journal_controller.dart';
+import 'package:streak/features/ai/state/ai_controller.dart';
 import 'package:streak/features/room/state/room_controller.dart';
 import 'package:streak/features/settings/state/settings_controller.dart';
 import 'package:streak/features/todos/data/todo.dart';
@@ -196,6 +197,7 @@ Future<void> pumpScreen(
         ChangeNotifierProvider(create: (_) => CategoriesController()),
         ChangeNotifierProvider(create: (_) => NotesController()),
         ChangeNotifierProvider(create: (_) => JournalController()),
+        ChangeNotifierProvider(create: (_) => AiController()),
         ChangeNotifierProvider(create: (_) => TodosController()),
         ChangeNotifierProvider(create: (_) => TodoTagsController()),
         ChangeNotifierProvider(create: (_) => FocusController()),

@@ -8,8 +8,9 @@ list(APPEND FLUTTER_PLUGIN_LIST
   flutter_timezone
   gal
   local_auth_windows
-  share_plus
+  record_windows
   url_launcher_windows
+  share_plus
   video_player_win
 )
 

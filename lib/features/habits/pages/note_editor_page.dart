@@ -22,6 +22,7 @@ import 'package:streak/features/habits/state/notes_controller.dart';
 import 'package:streak/features/habits/widgets/express_form_kit.dart';
 import 'package:streak/features/settings/state/settings_controller.dart';
 import 'package:streak/features/habits/widgets/note_widgets.dart';
+import 'package:streak/features/ai/widgets/ai_bubble.dart';
 
 const _kMaxLength = 5000;
 
@@ -61,7 +62,14 @@ class _NoteEditorPageState extends State<NoteEditorPage> with ShortcutHost {
   bool get _canSave => _text.text.trim().isNotEmpty;
 
   @override
+  void initState() {
+    super.initState();
+    AiBubbleSuppressor.hide();
+  }
+
+  @override
   void dispose() {
+    AiBubbleSuppressor.show();
     _text.dispose();
     super.dispose();
   }

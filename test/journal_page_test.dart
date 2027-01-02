@@ -41,14 +41,11 @@ void main() {
       find.widgetWithText(TextField, 'Write about your day...'),
       'Walked through the park and cleared my head.',
     );
+    await tester.tap(find.text('Okay'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Very good'));
     await tester.pumpAndSettle();
 
-    await tester.scrollUntilVisible(
-      find.text('Save entry'),
-      300,
-      scrollable: find.byType(Scrollable).first,
-    );
     await tester.tap(find.text('Save entry'));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
     await tester.pumpAndSettle();

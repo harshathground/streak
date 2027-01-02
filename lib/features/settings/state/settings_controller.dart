@@ -105,6 +105,16 @@ class SettingsController extends ChangeNotifier {
     _notesEnabled = LocalStore.setting('notesEnabled', true);
     _journalEnabled = LocalStore.setting('journalEnabled', true);
     _journalMoodDots = LocalStore.setting('journalMoodDots', false);
+    _aiEnabled = LocalStore.setting('aiEnabled', true);
+    _aiAllowJournal = LocalStore.setting('aiAllowJournal', false);
+    _aiAllowHabits = LocalStore.setting('aiAllowHabits', false);
+    _aiAllowWeb = LocalStore.setting('aiAllowWeb', false);
+    _aiAllowActions = LocalStore.setting('aiAllowActions', true);
+    _aiModel = LocalStore.setting('aiModel', 'gemini-2.5-flash');
+    _aiApiKey = LocalStore.setting('aiApiKey', '');
+    _aiBubbleY = LocalStore.setting<num>('aiBubbleY', 0.78)
+        .toDouble()
+        .clamp(0.14, 0.86);
     _trackingOption = LocalStore.setting('trackingOption', false);
     _showTodayProgress = LocalStore.setting('showTodayProgress', true);
     _todayWeekStrip = LocalStore.setting('todayWeekStrip', false);
@@ -228,6 +238,14 @@ class SettingsController extends ChangeNotifier {
   late bool _notesEnabled;
   late bool _journalEnabled;
   late bool _journalMoodDots;
+  late bool _aiEnabled;
+  late bool _aiAllowJournal;
+  late bool _aiAllowHabits;
+  late bool _aiAllowWeb;
+  late bool _aiAllowActions;
+  late String _aiModel;
+  late String _aiApiKey;
+  late double _aiBubbleY;
   late bool _islandEnabled;
   late bool _deskIsland;
   late bool _minimizeToTray;
@@ -555,6 +573,14 @@ class SettingsController extends ChangeNotifier {
   bool get notesEnabled => _notesEnabled;
   bool get journalEnabled => _journalEnabled;
   bool get journalMoodDots => _journalMoodDots;
+  bool get aiEnabled => _aiEnabled;
+  bool get aiAllowJournal => _aiAllowJournal;
+  bool get aiAllowHabits => _aiAllowHabits;
+  bool get aiAllowWeb => _aiAllowWeb;
+  bool get aiAllowActions => _aiAllowActions;
+  String get aiModel => _aiModel;
+  String get aiApiKey => _aiApiKey;
+  double get aiBubbleY => _aiBubbleY;
 
   bool get focusEnabled => _focusEnabled;
   int get focusClockStyle => _focusClockStyle;
@@ -918,6 +944,56 @@ class SettingsController extends ChangeNotifier {
   Future<void> setJournalMoodDots(bool value) async {
     _journalMoodDots = value;
     await LocalStore.writeSetting('journalMoodDots', value);
+    notifyListeners();
+  }
+
+  Future<void> setAiEnabled(bool value) async {
+    _aiEnabled = value;
+    await LocalStore.writeSetting('aiEnabled', value);
+    notifyListeners();
+  }
+
+  Future<void> setAiAllowJournal(bool value) async {
+    _aiAllowJournal = value;
+    await LocalStore.writeSetting('aiAllowJournal', value);
+    notifyListeners();
+  }
+
+  Future<void> setAiAllowHabits(bool value) async {
+    _aiAllowHabits = value;
+    await LocalStore.writeSetting('aiAllowHabits', value);
+    notifyListeners();
+  }
+
+  Future<void> setAiAllowWeb(bool value) async {
+    _aiAllowWeb = value;
+    await LocalStore.writeSetting('aiAllowWeb', value);
+    notifyListeners();
+  }
+
+  Future<void> setAiAllowActions(bool value) async {
+    _aiAllowActions = value;
+    await LocalStore.writeSetting('aiAllowActions', value);
+    notifyListeners();
+  }
+
+  Future<void> setAiModel(String value) async {
+    _aiModel = value;
+    await LocalStore.writeSetting('aiModel', value);
+    notifyListeners();
+  }
+
+  /// Stored only in the local Hive settings box; intentionally excluded from
+  /// backupSettingKeys, VaultWriter, and logs.
+  Future<void> setAiApiKey(String value) async {
+    _aiApiKey = value.trim();
+    await LocalStore.writeSetting('aiApiKey', _aiApiKey);
+    notifyListeners();
+  }
+
+  Future<void> setAiBubbleY(double value) async {
+    _aiBubbleY = value.clamp(0.14, 0.86);
+    await LocalStore.writeSetting('aiBubbleY', _aiBubbleY);
     notifyListeners();
   }
 

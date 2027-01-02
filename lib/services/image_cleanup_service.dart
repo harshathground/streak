@@ -16,6 +16,7 @@ class ImageCleanupService {
     }
     for (final entry in LocalStore.readJournalEntries()) {
       used.addAll(entry.photos);
+      used.addAll(entry.audioPaths);
     }
     for (final todo in LocalStore.readTodos()) {
       used.addAll(todo.photos);

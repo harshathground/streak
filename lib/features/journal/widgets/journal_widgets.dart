@@ -171,7 +171,9 @@ class JournalEntryCard extends StatelessWidget {
                   ),
                 ),
               ],
-              if (entry.tags.isNotEmpty || entry.photos.isNotEmpty) ...[
+              if (entry.tags.isNotEmpty ||
+                  entry.photos.isNotEmpty ||
+                  entry.audioPaths.isNotEmpty) ...[
                 const SizedBox(height: 10),
                 Wrap(
                   spacing: 6,
@@ -188,6 +190,22 @@ class JournalEntryCard extends StatelessWidget {
                           const SizedBox(width: 4),
                           Text(
                             '${entry.photos.length}',
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              color: muted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    if (entry.audioPaths.isNotEmpty)
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(LucideIcons.mic, size: 13, color: muted),
+                          const SizedBox(width: 4),
+                          Text(
+                            '${entry.audioPaths.length}',
                             style: TextStyle(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w700,

@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:streak/features/ai/widgets/ai_bubble.dart';
 import 'package:streak/core/shortcuts/app_shortcuts.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -229,6 +230,7 @@ class _TodoEditorPageState extends State<TodoEditorPage> with ShortcutHost {
   @override
   void initState() {
     super.initState();
+    AiBubbleSuppressor.hide();
     _opened = _snapshot();
     _openedUndone = _snapshot(done: false);
     _todos = context.read<TodosController>()..addListener(_follow);
@@ -259,6 +261,7 @@ class _TodoEditorPageState extends State<TodoEditorPage> with ShortcutHost {
 
   @override
   void dispose() {
+    AiBubbleSuppressor.show();
     _todos.removeListener(_follow);
     if (!_gone) _leave();
     _pending?.cancel();
