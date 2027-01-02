@@ -1,11 +1,20 @@
 import 'dart:convert';
 
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
 import 'package:streak/app/app_lock.dart';
+import 'package:streak/app/theme/app_theme.dart';
+import 'package:streak/core/database/local_store.dart';
 import 'package:streak/core/extensions/date_extensions.dart';
+import 'package:streak/core/i18n/l10n.dart';
+import 'package:streak/core/routing/app_navigator.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:streak/features/ai/services/ai_tools.dart';
 import 'package:streak/features/ai/services/gemini_client.dart';
 import 'package:streak/features/ai/state/ai_controller.dart';
+import 'package:streak/features/ai/widgets/ai_bubble.dart';
 import 'package:streak/features/habits/state/habits_controller.dart';
 import 'package:streak/features/journal/state/journal_controller.dart';
 import 'package:streak/features/settings/state/settings_controller.dart';
@@ -288,5 +297,72 @@ void main() {
     );
     expect(toggled.response['done'], isTrue);
     expect(habits.habits.single.isCompletedOn(AppClock.today()), isTrue);
+  });
+
+  testWidgets(
+      'AiBubbleHost renders above Navigator without error, passes taps through, and opens chat sheet',
+      (tester) async {
+    AppLockGate.locked.value = false;
+    AiBubbleSuppressor.count.value = 0;
+    await tester.runAsync(() async {
+      await LocalStore.writeSetting('onboardingDone', true);
+      await LocalStore.writeSetting('aiEnabled', true);
+    });
+
+    var tappedBehind = false;
+    final settings = SettingsController();
+    final ai = AiController();
+
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider.value(value: settings),
+          ChangeNotifierProvider.value(value: ai),
+          ChangeNotifierProvider(create: (_) => HabitsController()),
+          ChangeNotifierProvider(create: (_) => TodosController()),
+          ChangeNotifierProvider(create: (_) => JournalController()),
+        ],
+        child: MaterialApp(
+          navigatorKey: AppNavigator.key,
+          theme: AppTheme.light(),
+          darkTheme: AppTheme.dark(),
+          themeMode: ThemeMode.dark,
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          builder: (context, child) => AiBubbleHost(
+            child: child ?? const SizedBox.shrink(),
+          ),
+          home: Scaffold(
+            body: Center(
+              child: FilledButton(
+                onPressed: () => tappedBehind = true,
+                child: const Text('Add habit'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.bySemanticsLabel('AI Assistant'), findsOneWidget);
+
+    await tester.tap(find.text('Add habit'));
+    await tester.pump();
+    expect(tappedBehind, isTrue);
+
+    final dotIcon = find.byIcon(LucideIcons.bot);
+    expect(dotIcon, findsOneWidget);
+    await tester.tap(dotIcon);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(ai.isChatOpen, isTrue);
+    expect(find.byType(BottomSheet), findsOneWidget);
   });
 }

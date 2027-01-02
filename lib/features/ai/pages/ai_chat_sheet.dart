@@ -15,16 +15,20 @@ import 'package:streak/features/todos/state/todos_controller.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 Future<void> showAiChatSheet(BuildContext context) async {
-  final ai = context.read<AiController>();
+  final navContext = Navigator.maybeOf(context) != null
+      ? context
+      : AppNavigator.key.currentState?.overlay?.context;
+  if (navContext == null) return;
+  final ai = navContext.read<AiController>();
   ai.setChatOpen(true);
   try {
     await showModalBottomSheet<void>(
-      context: context,
+      context: navContext,
       isScrollControlled: true,
       showDragHandle: true,
       constraints: BoxConstraints(
         maxWidth: phoneWidth,
-        maxHeight: MediaQuery.sizeOf(context).height * 0.88,
+        maxHeight: MediaQuery.sizeOf(navContext).height * 0.88,
       ),
       builder: (_) => const _AiChatSheet(),
     );

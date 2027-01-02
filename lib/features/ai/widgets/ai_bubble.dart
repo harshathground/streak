@@ -83,54 +83,60 @@ class _AiBubbleHostState extends State<AiBubbleHost> {
       children: [
         widget.child,
         if (settings.aiEnabled && !onboardingPending && !keyboardOpen && !ai.isChatOpen)
-          ValueListenableBuilder<bool>(
-            valueListenable: AppLockGate.locked,
-            builder: (context, locked, _) {
-              if (locked) return const SizedBox.shrink();
-              return ValueListenableBuilder<int>(
-                valueListenable: AiBubbleSuppressor.count,
-                builder: (context, hiddenCount, _) {
-                  if (hiddenCount > 0) return const SizedBox.shrink();
-                  return LayoutBuilder(
-                    builder: (context, box) {
-                      final safe = MediaQuery.viewPaddingOf(context);
-                      final usableTop = safe.top + 8;
-                      final usableBottom = (box.maxHeight - safe.bottom - _size - 8)
-                          .clamp(usableTop, double.infinity);
-                      final range = (usableBottom - usableTop).clamp(1.0, double.infinity);
-                      final fraction = (_dragY ?? settings.aiBubbleY)
-                          .clamp(_minYFraction, _maxYFraction);
-                      final top = usableTop + range * fraction;
+          Positioned.fill(
+            child: ValueListenableBuilder<bool>(
+              valueListenable: AppLockGate.locked,
+              builder: (context, locked, _) {
+                if (locked) return const SizedBox.shrink();
+                return ValueListenableBuilder<int>(
+                  valueListenable: AiBubbleSuppressor.count,
+                  builder: (context, hiddenCount, _) {
+                    if (hiddenCount > 0) return const SizedBox.shrink();
+                    return LayoutBuilder(
+                      builder: (context, box) {
+                        final safe = MediaQuery.viewPaddingOf(context);
+                        final usableTop = safe.top + 8;
+                        final usableBottom = (box.maxHeight - safe.bottom - _size - 8)
+                            .clamp(usableTop, double.infinity);
+                        final range = (usableBottom - usableTop).clamp(1.0, double.infinity);
+                        final fraction = (_dragY ?? settings.aiBubbleY)
+                            .clamp(_minYFraction, _maxYFraction);
+                        final top = usableTop + range * fraction;
 
-                      return Positioned(
-                        right: _edgeMargin + safe.right,
-                        top: top,
-                        child: _DotButton(
-                          hasKey: settings.aiApiKey.trim().isNotEmpty,
-                          busy: ai.isBusy,
-                          onTap: () => showAiChatSheet(context),
-                          onDragUpdate: (deltaY) {
-                            setState(() {
-                              final nextTop = (top + deltaY).clamp(
-                                usableTop,
-                                usableBottom,
-                              );
-                              _dragY = ((nextTop - usableTop) / range)
-                                  .clamp(_minYFraction, _maxYFraction);
-                            });
-                          },
-                          onDragEnd: () {
-                            final saved = _dragY;
-                            _dragY = null;
-                            if (saved != null) settings.setAiBubbleY(saved);
-                          },
-                        ),
-                      );
-                    },
-                  );
-                },
-              );
-            },
+                        return Stack(
+                          children: [
+                            Positioned(
+                              right: _edgeMargin + safe.right,
+                              top: top,
+                              child: _DotButton(
+                                hasKey: settings.aiApiKey.trim().isNotEmpty,
+                                busy: ai.isBusy,
+                                onTap: () => showAiChatSheet(context),
+                                onDragUpdate: (deltaY) {
+                                  setState(() {
+                                    final nextTop = (top + deltaY).clamp(
+                                      usableTop,
+                                      usableBottom,
+                                    );
+                                    _dragY = ((nextTop - usableTop) / range)
+                                        .clamp(_minYFraction, _maxYFraction);
+                                  });
+                                },
+                                onDragEnd: () {
+                                  final saved = _dragY;
+                                  _dragY = null;
+                                  if (saved != null) settings.setAiBubbleY(saved);
+                                },
+                              ),
+                            ),
+                          ],
+                        );
+                      },
+                    );
+                  },
+                );
+              },
+            ),
           ),
       ],
     );
