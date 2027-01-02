@@ -96,7 +96,7 @@ void main() {
       allowWebSearch: true,
     );
 
-    expect(capturedUri.path, contains('gemini-3.8-flash:generateContent'));
+    expect(capturedUri.path, contains('gemini-helium:generateContent'));
     expect(capturedUri.toString(), isNot(contains('secret-test-key')));
     expect(capturedHeaders['x-goog-api-key'], 'secret-test-key');
     expect(capturedBody.containsKey('generationConfig'), isFalse);
@@ -109,8 +109,9 @@ void main() {
   test('deprecated Gemini 2.x model IDs automatically migrate to active models',
       () async {
     expect(GeminiClient.normalizeModel('gemini-2.5-flash'), 'gemini-3.5-flash-lite');
-    expect(GeminiClient.normalizeModel('models/gemini-2.5-pro'), 'gemini-3.8-flash');
+    expect(GeminiClient.normalizeModel('models/gemini-2.5-pro'), 'gemini-helium');
     expect(GeminiClient.normalizeModel('gemini-2.0-flash'), 'gemini-3.5-flash-lite');
+    expect(GeminiClient.normalizeModel('gemini-helium'), 'gemini-helium');
     expect(GeminiClient.normalizeModel('gemini-4-hydrogen'), 'gemini-4-hydrogen');
     expect(GeminiClient.normalizeModel('bad model/id'), GeminiClient.defaultModel);
 

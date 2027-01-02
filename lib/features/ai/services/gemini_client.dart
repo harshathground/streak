@@ -47,8 +47,9 @@ typedef GeminiHttpPost = Future<({int statusCode, String body})> Function(
 class GeminiClient {
   GeminiClient({GeminiHttpPost? post}) : _post = post ?? _defaultPost;
 
-  static const defaultModel = 'gemini-3.8-flash';
+  static const defaultModel = 'gemini-helium';
   static const supportedModels = [
+    'gemini-helium',
     'gemini-3.8-flash',
     'gemini-3.5-flash-lite',
     'gemini-3.6-flash',
@@ -56,7 +57,8 @@ class GeminiClient {
   ];
 
   static const modelLabels = <String, String>{
-    'gemini-3.8-flash': 'Gemini 3.8 Flash (Recommended)',
+    'gemini-helium': 'Gemini Helium (Recommended)',
+    'gemini-3.8-flash': 'Gemini 3.8 Flash',
     'gemini-3.5-flash-lite': 'Gemini 3.5 Flash-Lite (Fastest)',
     'gemini-3.6-flash': 'Gemini 3.6 Flash',
     'gemini-4-hydrogen': 'Gemini 4 Hydrogen',
@@ -64,7 +66,7 @@ class GeminiClient {
 
   static const legacyModelMap = <String, String>{
     'gemini-2.5-flash': 'gemini-3.5-flash-lite',
-    'gemini-2.5-pro': 'gemini-3.8-flash',
+    'gemini-2.5-pro': 'gemini-helium',
     'gemini-2.0-flash': 'gemini-3.5-flash-lite',
   };
 
