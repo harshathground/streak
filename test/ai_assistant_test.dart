@@ -41,11 +41,13 @@ void main() {
       () async {
     late Uri capturedUri;
     late Map<String, String> capturedHeaders;
+    late Map<String, dynamic> capturedBody;
 
     final client = GeminiClient(
       post: (uri, headers, body) async {
         capturedUri = uri;
         capturedHeaders = headers;
+        capturedBody = Map<String, dynamic>.from(jsonDecode(body) as Map);
         return (
           statusCode: 200,
           body: jsonEncode({
@@ -94,12 +96,27 @@ void main() {
       allowWebSearch: true,
     );
 
+    expect(capturedUri.path, contains('gemini-3.8-flash:generateContent'));
     expect(capturedUri.toString(), isNot(contains('secret-test-key')));
     expect(capturedHeaders['x-goog-api-key'], 'secret-test-key');
+    expect(capturedBody.containsKey('generationConfig'), isFalse);
     expect(res.text, 'Sure, saving your reflection.');
     expect(res.functionCalls, hasLength(1));
     expect(res.functionCalls.single.name, 'create_journal_entry');
     expect(res.sources.single.title, 'Habit Guide');
+  });
+
+  test('deprecated Gemini 2.x model IDs automatically migrate to active models',
+      () async {
+    expect(GeminiClient.normalizeModel('gemini-2.5-flash'), 'gemini-3.5-flash-lite');
+    expect(GeminiClient.normalizeModel('models/gemini-2.5-pro'), 'gemini-3.8-flash');
+    expect(GeminiClient.normalizeModel('gemini-2.0-flash'), 'gemini-3.5-flash-lite');
+    expect(GeminiClient.normalizeModel('gemini-4-hydrogen'), 'gemini-4-hydrogen');
+    expect(GeminiClient.normalizeModel('bad model/id'), GeminiClient.defaultModel);
+
+    await LocalStore.writeSetting('aiModel', 'gemini-2.5-flash');
+    final settings = SettingsController();
+    expect(settings.aiModel, 'gemini-3.5-flash-lite');
   });
 
   test('AiTools refuses journal and habit reads when privacy toggles are OFF',

@@ -6,6 +6,7 @@ import 'package:streak/app/theme/app_font.dart';
 import 'package:streak/app/theme/app_palette.dart';
 import 'package:streak/app/theme/color_themes.dart';
 import 'package:streak/core/database/local_store.dart';
+import 'package:streak/features/ai/services/gemini_client.dart';
 import 'package:streak/core/extensions/date_extensions.dart';
 import 'package:streak/core/utils/cover_storage.dart';
 import 'package:streak/core/utils/money_format.dart';
@@ -110,7 +111,9 @@ class SettingsController extends ChangeNotifier {
     _aiAllowHabits = LocalStore.setting('aiAllowHabits', false);
     _aiAllowWeb = LocalStore.setting('aiAllowWeb', false);
     _aiAllowActions = LocalStore.setting('aiAllowActions', true);
-    _aiModel = LocalStore.setting('aiModel', 'gemini-2.5-flash');
+    _aiModel = GeminiClient.normalizeModel(
+      LocalStore.setting('aiModel', GeminiClient.defaultModel),
+    );
     _aiApiKey = LocalStore.setting('aiApiKey', '');
     _aiBubbleY = LocalStore.setting<num>('aiBubbleY', 0.78)
         .toDouble()
@@ -978,8 +981,8 @@ class SettingsController extends ChangeNotifier {
   }
 
   Future<void> setAiModel(String value) async {
-    _aiModel = value;
-    await LocalStore.writeSetting('aiModel', value);
+    _aiModel = GeminiClient.normalizeModel(value);
+    await LocalStore.writeSetting('aiModel', _aiModel);
     notifyListeners();
   }
 

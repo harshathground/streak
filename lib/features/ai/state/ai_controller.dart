@@ -82,6 +82,7 @@ class AiController extends ChangeNotifier {
     final sources = <AiSource>[];
     final seenUrls = <String>{};
 
+    final historyStart = _apiHistory.length - 1;
     try {
       final declarations = AiTools.declarations(
         allowJournal: settings.aiAllowJournal,
@@ -164,6 +165,9 @@ class AiController extends ChangeNotifier {
         ),
       );
     } on GeminiException catch (e) {
+      if (_apiHistory.length > historyStart) {
+        _apiHistory.removeRange(historyStart, _apiHistory.length);
+      }
       _messages.add(
         AiMessage(
           id: _uuid.v4(),
@@ -176,6 +180,9 @@ class AiController extends ChangeNotifier {
         ),
       );
     } catch (_) {
+      if (_apiHistory.length > historyStart) {
+        _apiHistory.removeRange(historyStart, _apiHistory.length);
+      }
       _messages.add(
         AiMessage(
           id: _uuid.v4(),

@@ -47,12 +47,38 @@ typedef GeminiHttpPost = Future<({int statusCode, String body})> Function(
 class GeminiClient {
   GeminiClient({GeminiHttpPost? post}) : _post = post ?? _defaultPost;
 
-  static const defaultModel = 'gemini-2.5-flash';
+  static const defaultModel = 'gemini-3.8-flash';
   static const supportedModels = [
-    'gemini-2.5-flash',
-    'gemini-2.5-pro',
-    'gemini-2.0-flash',
+    'gemini-3.8-flash',
+    'gemini-3.5-flash-lite',
+    'gemini-3.6-flash',
+    'gemini-4-hydrogen',
   ];
+
+  static const modelLabels = <String, String>{
+    'gemini-3.8-flash': 'Gemini 3.8 Flash (Recommended)',
+    'gemini-3.5-flash-lite': 'Gemini 3.5 Flash-Lite (Fastest)',
+    'gemini-3.6-flash': 'Gemini 3.6 Flash',
+    'gemini-4-hydrogen': 'Gemini 4 Hydrogen',
+  };
+
+  static const legacyModelMap = <String, String>{
+    'gemini-2.5-flash': 'gemini-3.5-flash-lite',
+    'gemini-2.5-pro': 'gemini-3.8-flash',
+    'gemini-2.0-flash': 'gemini-3.5-flash-lite',
+  };
+
+  static final _validModelId = RegExp(r'^[a-zA-Z0-9._-]+$');
+
+  static String normalizeModel(String raw) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) return defaultModel;
+    final stripped =
+        trimmed.startsWith('models/') ? trimmed.substring(7) : trimmed;
+    final migrated = legacyModelMap[stripped] ?? stripped;
+    if (!_validModelId.hasMatch(migrated)) return defaultModel;
+    return migrated;
+  }
 
   static const _host = 'generativelanguage.googleapis.com';
   static const _timeout = Duration(seconds: 30);
@@ -92,7 +118,7 @@ class GeminiClient {
       );
     }
 
-    final safeModel = supportedModels.contains(model) ? model : defaultModel;
+    final safeModel = normalizeModel(model);
     final uri = Uri.https(_host, '/v1beta/models/$safeModel:generateContent');
     final headers = {
       'Content-Type': 'application/json; charset=utf-8',
@@ -113,9 +139,6 @@ class GeminiClient {
       },
       'contents': contents,
       if (tools.isNotEmpty) 'tools': tools,
-      'generationConfig': {
-        'temperature': 0.5,
-      },
     };
 
     final first = await _send(uri, headers, payload);

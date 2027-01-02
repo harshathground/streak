@@ -234,8 +234,9 @@ class _AiSettingsPageState extends State<AiSettingsPage> {
                   ),
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String>(
-                    initialValue: GeminiClient.supportedModels.contains(settings.aiModel)
-                        ? settings.aiModel
+                    initialValue: GeminiClient.supportedModels
+                            .contains(GeminiClient.normalizeModel(settings.aiModel))
+                        ? GeminiClient.normalizeModel(settings.aiModel)
                         : GeminiClient.defaultModel,
                     decoration: InputDecoration(
                       filled: true,
@@ -247,7 +248,10 @@ class _AiSettingsPageState extends State<AiSettingsPage> {
                     ),
                     items: [
                       for (final model in GeminiClient.supportedModels)
-                        DropdownMenuItem(value: model, child: Text(model)),
+                        DropdownMenuItem(
+                          value: model,
+                          child: Text(GeminiClient.modelLabels[model] ?? model),
+                        ),
                     ],
                     onChanged: (value) {
                       if (value != null) settings.setAiModel(value);
